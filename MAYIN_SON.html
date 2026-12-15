@@ -1,0 +1,1763 @@
+﻿<!-- saved from url=(0014)about:internet -->
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MINE / MAYIN</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+  html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+  body {
+    background-color: #0b0f17;
+    color: white;
+    margin: 0;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    user-select: none;
+  }
+
+  .top-bar {
+    width: 100%;
+    max-width: 1260px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    background: #161d2b;
+    padding: 14px 25px;
+    border-radius: 12px;
+    border: 1px solid #283548;
+    margin-bottom: 15px;
+  }
+  .game-title {
+    font-size: 30px;
+    font-weight: 900;
+    color: #ef4444;
+    letter-spacing: 6px;
+    text-align: center;
+  }
+  .top-controls {
+    position: absolute;
+    right: 25px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sound-btn, .lang-btn {
+    background: #1e293b;
+    border: 1px solid #475569;
+    color: #38bdf8;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .lang-btn {
+    color: #f8fafc;
+    border-color: #64748b;
+  }
+  .status-badge {
+    background: #1e293b;
+    border: 1px solid #334155;
+    padding: 6px 15px;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 13px;
+    color: #e2e8f0;
+  }
+
+  .arena {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    width: 100%;
+    max-width: 1260px;
+    gap: 16px;
+  }
+  .players-column {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    margin-top: 102px;
+    height: 546px;
+    width: 265px;
+    min-width: 210px;
+    flex-shrink: 1;
+  }
+  .players-column.final-duel-col {
+    justify-content: center;
+  }
+
+  .player-card {
+    position: relative;
+    background: #161d2b;
+    border: 2px solid #283548;
+    border-radius: 12px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: background 0.2s ease, border-color 0.2s ease;
+  }
+
+  .player-card.secret-holder {
+    background: #10b981 !important;
+    border: 2px solid #a7f3d0 !important;
+  }
+  .player-card.secret-holder .player-name { color: #ffffff !important; }
+  .player-card.secret-holder .player-role { color: #ecfdf5 !important; font-weight: 900; }
+  .player-card.secret-holder .avatar { background: #064e3b !important; border-color: #ffffff !important; color: #ffffff !important; }
+  .player-card.secret-holder .lives-box { background: rgba(6, 78, 59, 0.75) !important; border-color: #6ee7b7 !important; }
+
+  .player-card.active-turn {
+    background: #ef4444 !important;
+    border: 2px solid #fecaca !important;
+  }
+  .player-card.active-turn .player-name { color: #ffffff !important; }
+  .player-card.active-turn .player-role { color: #fef08a !important; font-weight: 900; }
+  .player-card.active-turn .avatar { background: #7f1d1d !important; border-color: #ffffff !important; color: #ffffff !important; }
+  .player-card.active-turn .lives-box { background: rgba(15, 23, 42, 0.75) !important; border-color: #fca5a5 !important; }
+
+  .player-card.burned-now { border-color: #facc15 !important; background: #450a0a !important; }
+  .player-card.winner-card { border-color: #ef4444 !important; background: #140709 !important; }
+  .player-card.winner-card .player-role { color: #ef4444 !important; font-weight: 900; }
+
+  .player-card.eliminated {
+    background: #0f131c !important;
+    border: 2px solid #1e2433 !important;
+    opacity: 0.45;
+  }
+
+  .avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: #0b0f17;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 900;
+    color: #e2e8f0;
+    flex-shrink: 0;
+    border: 2px solid #334155;
+  }
+  .human-player .avatar {
+    background: #0b0f17;
+    border-color: #334155;
+    color: #e2e8f0;
+  }
+  .player-card.eliminated .avatar { background: #131822; border-color: #1e2433; color: #475569; }
+
+  .player-info { display: flex; flex-direction: column; width: 100%; min-width: 0; }
+  .player-name { font-weight: bold; font-size: 15px; display: flex; justify-content: space-between; align-items: center; color: #f8fafc; gap: 4px; }
+  .player-card.eliminated .player-name { color: #64748b; }
+  .player-role { font-size: 12px; color: #cbd5e1; margin-bottom: 5px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .player-role:empty { display: none; }
+  .player-card.eliminated .player-role { color: #475569; }
+  .lives-box { display: flex; align-items: center; gap: 8px; background: #0f1622; padding: 5px 10px; border-radius: 6px; border: 1px solid #263349; min-height: 32px; }
+  .heart-svg { width: 20px; height: 20px; fill: #ff1e1e; }
+  .eliminated-label { font-size: 12px; font-weight: 900; color: #475569; letter-spacing: 1px; }
+
+  .center-board { flex: 1; display: flex; flex-direction: column; align-items: center; min-width: 0; }
+
+  .info-banner,
+  .info-banner.danger-zone,
+  .info-banner.duel-banner,
+  .info-banner.burn-alert,
+  .info-banner.victory-banner {
+    width: 100%;
+    max-width: 544px;
+    height: 88px;
+    background: #161d2b;
+    border: 2px solid #283548;
+    border-radius: 12px;
+    padding: 6px 12px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .digital-clock {
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: clamp(46px, 9.5vw, 76px);
+    font-weight: 900;
+    line-height: 0.92;
+    letter-spacing: 2px;
+    color: #ef4444;
+    font-variant-numeric: tabular-nums;
+    width: 100%;
+    text-align: center;
+  }
+  .digital-clock.urgent { color: #ef4444; }
+
+  .grid-wrapper { position: relative; width: 100%; max-width: 544px; display: flex; justify-content: center; }
+  .grid-container {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(10, 46px);
+    grid-gap: 6px;
+    background: #161d2b;
+    padding: 15px;
+    border-radius: 16px;
+    border: 2px solid #283548;
+  }
+
+  .overlay-box { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(11, 15, 23, 0.97); border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 99; gap: 14px; text-align: center; padding: 20px; }
+  .big-btn { background: #ef4444; color: white; font-size: 20px; font-weight: 900; padding: 15px 38px; border-radius: 12px; border: none; cursor: pointer; touch-action: manipulation; }
+  .big-btn:hover { background: #dc2626; }
+
+  .cell {
+    position: relative;
+    width: 46px;
+    height: 46px;
+    background: #ef4444;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    border: none;
+    touch-action: manipulation;
+  }
+  .cell:hover:not(.disabled):not(.boundary-locked):not(.guess-highlight):not(.exploded) {
+    background: #dc2626;
+  }
+
+  .cell.boundary-locked {
+    background: #450a0a;
+    border: 1px dashed #fca5a5;
+    color: #fecaca;
+    cursor: not-allowed;
+  }
+
+  .cell.disabled {
+    background: #1e293b;
+    color: #475569;
+    cursor: not-allowed;
+  }
+
+  .cell.guess-highlight {
+    background: #22c55e !important;
+    color: #ffffff !important;
+    border: 2px solid #dcfce7 !important;
+    font-weight: 900;
+  }
+
+  .cell.exploded {
+    background: #eab308 !important;
+    color: #090d16 !important;
+    border: 2px solid #ef4444 !important;
+    font-weight: 900;
+  }
+
+  .control-panel {
+    margin-top: 14px;
+    background: #161d2b;
+    border: 2px solid #283548;
+    padding: 15px 20px;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 544px;
+    text-align: center;
+  }
+  .input-group { display: flex; justify-content: center; gap: 10px; }
+  input {
+    padding: 10px;
+    font-size: 18px;
+    font-weight: 800;
+    width: 140px;
+    text-align: center;
+    border-radius: 8px;
+    border: 2px solid #ef4444;
+    background: #0b0f17;
+    color: #ffffff;
+    outline: none;
+  }
+  input:disabled { border-color: #334155; opacity: 0.45; }
+  .action-btn {
+    padding: 10px 24px;
+    font-size: 15px;
+    font-weight: 900;
+    border: none;
+    border-radius: 8px;
+    background: #10b981;
+    color: white;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .action-btn:disabled { background: #334155; cursor: not-allowed; }
+  .restart-btn {
+    display: none;
+    width: 100%;
+    padding: 14px 24px;
+    font-size: 17px;
+    font-weight: 900;
+    border: none;
+    border-radius: 8px;
+    background: #ef4444;
+    color: #ffffff;
+    cursor: pointer;
+  }
+  .restart-btn:hover { background: #dc2626; }
+  .log-box { margin-top: 12px; font-size: 15px; font-weight: bold; color: #f8fafc; min-height: 24px; line-height: 1.35; }
+  .log-box.error-text { color: #ff4d4d; }
+  .secret-indicator { margin-top: 8px; font-size: 13px; color: #38bdf8; font-weight: bold; }
+
+  .yadasol-signature {
+    position: fixed;
+    right: 24px;
+    bottom: 16px;
+    z-index: 50;
+    pointer-events: none;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .yadasol-word {
+    font-family: 'Brush Script MT', 'Segoe Script', 'Snell Roundhand', cursive;
+    font-style: italic;
+    font-weight: 700;
+    font-size: 56px;
+    line-height: 1;
+    letter-spacing: -0.5px;
+    padding: 0 8px;
+    background: linear-gradient(135deg, #ffe4e6 0%, #ff7a7a 45%, #e11d48 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 10px rgba(255, 110, 110, 0.58)) drop-shadow(0 3px 10px rgba(0, 0, 0, 0.85));
+  }
+  .yadasol-sub {
+    margin-top: 4px;
+    width: 100%;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2.6px;
+    text-transform: uppercase;
+    color: rgba(226, 232, 240, 0.78);
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
+  }
+
+  .victory-modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(5, 7, 11, 0.9);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    padding: 16px;
+  }
+  .victory-card {
+    background: #090c12;
+    border: 2px solid #ef4444;
+    border-radius: 16px;
+    padding: 28px 36px;
+    max-width: 440px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.9), 0 0 24px rgba(239, 68, 68, 0.22);
+  }
+  .champion-banner-text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 6px 0 24px 0;
+  }
+  .champion-label {
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: clamp(32px, 6.5vw, 48px);
+    font-weight: 900;
+    letter-spacing: 4px;
+    line-height: 1.05;
+    color: #ef4444;
+    text-align: center;
+  }
+  .champion-winner-name {
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: clamp(34px, 7vw, 52px);
+    font-weight: 900;
+    letter-spacing: 2px;
+    line-height: 1.08;
+    color: #ffffff;
+    text-align: center;
+    word-break: break-word;
+  }
+  .victory-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .victory-replay-btn {
+    background: #ef4444;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    padding: 11px 22px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .victory-replay-btn:hover { background: #dc2626; }
+  .victory-close-btn {
+    background: #121722;
+    color: #e2e8f0;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 11px 18px;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .victory-close-btn:hover { border-color: #ef4444; color: #ffffff; }
+
+  @media (max-width: 720px) {
+    body { padding: 8px 8px 68px 8px; }
+    .top-bar { flex-direction: row; justify-content: space-between; padding: 8px 12px; margin-bottom: 8px; }
+    .game-title { font-size: 20px; letter-spacing: 3px; }
+    .top-controls { position: static; gap: 6px; }
+    .sound-btn, .lang-btn, .status-badge { padding: 5px 8px; font-size: 11px; }
+
+    .arena {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      align-items: stretch;
+      gap: 8px;
+    }
+    .center-board {
+      order: 1;
+      width: 100%;
+    }
+    .players-column {
+      order: 2;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-top: 0;
+      height: auto;
+      width: 100%;
+      min-width: 0;
+      gap: 6px;
+    }
+    .players-column.final-duel-col {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .players-column:empty {
+      display: none;
+    }
+
+    .info-banner,
+    .info-banner.danger-zone,
+    .info-banner.duel-banner,
+    .info-banner.burn-alert,
+    .info-banner.victory-banner {
+      max-width: 100%;
+      height: 58px;
+      background: #161d2b;
+      border: 2px solid #283548;
+      padding: 4px 8px;
+      margin-bottom: 8px;
+    }
+    .digital-clock { font-size: clamp(34px, 11vw, 48px); letter-spacing: 1px; line-height: 1; }
+
+    .grid-wrapper {
+      max-width: 100%;
+    }
+    .grid-container {
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      grid-gap: 3px;
+      padding: 8px;
+      width: 100%;
+      max-width: 440px;
+    }
+    .cell {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      height: auto;
+      font-size: 12px;
+      border-radius: 5px;
+      padding: 0;
+    }
+
+    .overlay-box {
+      padding: 14px 12px;
+      gap: 10px;
+    }
+    .overlay-box h2 { font-size: 26px !important; }
+    .overlay-box p { font-size: 12px !important; line-height: 1.4 !important; }
+    .big-btn { font-size: 16px; padding: 12px 24px; }
+
+    .control-panel {
+      max-width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+    }
+    input { width: 115px; font-size: 16px; padding: 8px; }
+    .action-btn { padding: 8px 16px; font-size: 13px; }
+    .log-box { font-size: 13px; margin-top: 8px; }
+    .secret-indicator { font-size: 11px; }
+
+    .player-card { padding: 6px 8px; gap: 6px; }
+    .avatar { width: 28px; height: 28px; font-size: 10px; }
+    .player-name { font-size: 12px; }
+    .player-role { font-size: 10px; margin-bottom: 3px; }
+    .lives-box { padding: 2px 6px; min-height: 20px; }
+    .heart-svg { width: 13px; height: 13px; }
+    .eliminated-label { font-size: 10px; }
+
+    .victory-card { padding: 22px 18px; }
+
+    .yadasol-signature {
+      right: 12px;
+      bottom: 8px;
+    }
+    .yadasol-word { font-size: 46px; }
+    .yadasol-sub { font-size: 7.5px; letter-spacing: 2px; margin-top: 3px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="victory-modal-backdrop" id="victoryModal">
+  <div class="victory-card">
+    <div class="champion-banner-text">
+      <div class="champion-label" id="championLabel">ŞAMPİYON</div>
+      <div class="champion-winner-name" id="championWinnerName">YADASOL</div>
+    </div>
+    <div class="victory-actions">
+      <button class="victory-replay-btn" id="victoryReplayBtn" onclick="resetAndPlayAgain()">YENİ OYUN BAŞLAT</button>
+      <button class="victory-close-btn" id="victoryCloseBtn" onclick="closeVictoryModal()">MASAYI GÖR</button>
+    </div>
+  </div>
+</div>
+
+<div class="top-bar">
+  <div class="game-title" id="gameTitle">MAYIN</div>
+  <div class="top-controls">
+    <button class="lang-btn" id="langToggleBtn" onclick="toggleLanguage()">DİL: TR</button>
+    <button class="sound-btn" id="soundToggleBtn" onclick="toggleSound()">SES: AÇIK</button>
+    <div class="status-badge" id="roundInfo">Tur: 1 | Kalan: 8/8</div>
+  </div>
+</div>
+
+<div class="arena">
+  <div class="players-column" id="leftPlayers"></div>
+
+  <div class="center-board">
+    <div class="info-banner" id="infoBanner">
+      <div class="digital-clock" id="digitalClock">10.00</div>
+    </div>
+
+    <div class="grid-wrapper">
+      <div class="overlay-box" id="startOverlay">
+        <h2 id="overlayTitle" style="margin:0; color:#ef4444; font-size:36px; letter-spacing:3px;">MAYIN</h2>
+        <p id="overlayDesc" style="margin:0; color:#cbd5e1; font-size:14px; line-height:1.5;">
+          8 kişilik masada her oyuncunun hamle süresi <strong>10 saniyedir</strong>.<br>
+          Sıra sana geldiğinde aralıktan sayı seç veya mayını yerleştir.<br>
+          Son 2 oyuncu kaldığında <strong>Büyük Final Düellosu</strong> başlar; bir kişi kazanır!
+        </p>
+        <button class="big-btn" id="startBtn" onclick="startGame()">MASAYA OTUR</button>
+      </div>
+      <div class="grid-container" id="grid"></div>
+    </div>
+
+    <div class="control-panel" id="controlPanel">
+      <div class="input-group" id="inputGroup">
+        <input type="number" id="numberInput" inputmode="numeric" min="2" max="99" placeholder="Sayı yaz" disabled onkeypress="handleInputKey(event)">
+        <button class="action-btn" id="submitBtn" onclick="handleUserAction()" disabled>GÖNDER</button>
+      </div>
+      <button class="restart-btn" id="restartBtn" onclick="resetAndPlayAgain()">YENİ OYUN BAŞLAT</button>
+      <div class="log-box" id="logBox">Oyun bekleniyor...</div>
+      <div class="secret-indicator" id="secretIndicator"></div>
+    </div>
+  </div>
+
+  <div class="players-column" id="rightPlayers"></div>
+</div>
+
+<div class="yadasol-signature" aria-hidden="true">
+  <span class="yadasol-word">yadasol</span>
+  <span class="yadasol-sub">A GAME BY YADASOL</span>
+</div>
+
+<script>
+var STARTING_LIVES = 1;
+var currentLang = "tr";
+
+var I18N = {
+  tr: {
+    htmlLang: "tr",
+    docTitle: "MAYIN",
+    gameTitle: "MAYIN",
+    overlayTitle: "MAYIN",
+    overlayDesc: "8 kişilik masada her oyuncunun hamle süresi <strong>10 saniyedir</strong>.<br>Sıra sana geldiğinde aralıktan sayı seç veya mayını yerleştir.<br>Son 2 oyuncu kaldığında <strong>Büyük Final Düellosu</strong> başlar; bir kişi kazanır!",
+    startBtn: "MASAYA OTUR",
+    langBtn: "DİL: TR",
+    soundOn: "SES: AÇIK",
+    soundOff: "SES: KAPALI",
+    roundPrefix: "Tur: ",
+    finalPrefix: "FİNAL | ",
+    aliveLabel: "Kalan: ",
+    inputPlaceholder: "Sayı yaz",
+    submitDefault: "GÖNDER",
+    btnSetSecret: "SAYIYI TUT",
+    btnGuess: "HAMLEYİ YAP",
+    btnWaiting: "BEKLENİYOR",
+    restartBtn: "YENİ OYUN BAŞLAT",
+    championLabel: "ŞAMPİYON",
+    replayBtn: "YENİ OYUN BAŞLAT",
+    closeModalBtn: "MASAYI GÖR",
+    outLabel: "OYUN DIŞI",
+    eliminatedRole: "ELENDİ",
+    winnerRole: "ŞAMPİYON!",
+    burnedRole: "YANDI!",
+    botPickingMine: "SAYI TUTUYOR...",
+    humanPickingMine: "SAYINI TUT!",
+    secretHolderRole: "SAYIYI TUTAN KİŞİ",
+    pickedRolePrefix: "\"",
+    pickedRoleSuffix: "\" Seçti!",
+    botThinking: "DÜŞÜNÜYOR...",
+    humanTurn: "SIRA SENDE!",
+    waitingStart: "Oyun bekleniyor...",
+    finalDuelIndicator: "BÜYÜK FİNAL DÜELLOSU: Gizli Mayın Yerleştirildi (???)",
+    finalDuelLog: "Son 2 oyuncu kaldı! Mayına basan elenir, ayakta kalan şampiyon olur!",
+    humanSecretPrompt: "10 saniye içinde 2 ile 99 arası gizli sayını yaz veya kareye dokun!",
+    botSecretPicking: " gizli sayısını belirliyor...",
+    humanSecretTimeout: " süre aşımından yandı! Yeni tur otomatik başlıyor...",
+    humanSecretLocked: function(val) { return "Sayını (" + val + ") kilitledin! Tahmin turu başladı."; },
+    humanSecretIndicator: function(val) { return "Senin Tuttuğun Gizli Sayı: " + val; },
+    botSecretLocked: function(name) { return name + " sayısını kilitledi! Tahmin turu başladı."; },
+    botSecretIndicator: function(name) { return name + " Gizli Sayısını Kilitledi: ??? (GİZLİ)"; },
+    humanGuessPrompt: function(low, high) { return "10 saniye içinde " + low + " ile " + high + " arası bir sayı seç!"; },
+    botGuessThinking: function(name) { return name + " hamlesini düşünüyor..."; },
+    humanGuessTimeout: function(name, num) { return name + " süre dolduğu için yandı! Gizli sayı \"" + num + "\" idi."; },
+    invalidRange: function(low, high) { return "⛔ Sadece " + low + " ile " + high + " arası bir sayı seçebilirsin!"; },
+    revealPicking: function(name, guess) { return name + " \"" + guess + "\" sayısını seçti..."; },
+    hitMineDuel: function(name, guess) { return name + " mayına (" + guess + ") bastı! BÜYÜK FİNAL DÜELLOSU başlıyor..."; },
+    hitMineNext: function(name, guess) { return name + " mayına (" + guess + ") bastı! Sonraki tur otomatik başlıyor..."; },
+    safeTurnNext: function(name, guess, nextName) { return name + " \"" + guess + "\" dedi. Sıra " + nextName + "'de."; },
+    finalMineExploded: "Final mayını patladı!",
+    championLog: function(name) { return "ŞAMPİYON: " + name; },
+    nobody: "Kimse"
+  },
+  en: {
+    htmlLang: "en",
+    docTitle: "MINE",
+    gameTitle: "MINE",
+    overlayTitle: "MINE",
+    overlayDesc: "At an 8-player table, each player has a <strong>10-second</strong> move timer.<br>When it is your turn, pick a number from the range or place the mine.<br>When 2 players remain, the <strong>Grand Final Duel</strong> begins—one champion takes all!",
+    startBtn: "TAKE A SEAT",
+    langBtn: "LANG: EN",
+    soundOn: "SOUND: ON",
+    soundOff: "SOUND: OFF",
+    roundPrefix: "Round: ",
+    finalPrefix: "FINAL | ",
+    aliveLabel: "Alive: ",
+    inputPlaceholder: "Enter number",
+    submitDefault: "SUBMIT",
+    btnSetSecret: "SET MINE",
+    btnGuess: "MAKE MOVE",
+    btnWaiting: "WAITING",
+    restartBtn: "PLAY AGAIN",
+    championLabel: "CHAMPION",
+    replayBtn: "PLAY AGAIN",
+    closeModalBtn: "VIEW TABLE",
+    outLabel: "OUT",
+    eliminatedRole: "ELIMINATED",
+    winnerRole: "CHAMPION!",
+    burnedRole: "BURNED!",
+    botPickingMine: "PICKING MINE...",
+    humanPickingMine: "SET YOUR MINE!",
+    secretHolderRole: "MINE SETTER",
+    pickedRolePrefix: "Picked \"",
+    pickedRoleSuffix: "\"!",
+    botThinking: "THINKING...",
+    humanTurn: "YOUR TURN!",
+    waitingStart: "Waiting to start...",
+    finalDuelIndicator: "GRAND FINAL DUEL: Hidden Mine Placed (???)",
+    finalDuelLog: "Only 2 players left! Hit the mine and you're out—last one standing wins!",
+    humanSecretPrompt: "Type a secret number from 2 to 99 or tap a cell within 10 seconds!",
+    botSecretPicking: " is setting a secret mine...",
+    humanSecretTimeout: " ran out of time and blew up! Next round starting...",
+    humanSecretLocked: function(val) { return "Mine locked on (" + val + ")! Guessing round begins."; },
+    humanSecretIndicator: function(val) { return "Your Secret Mine Number: " + val; },
+    botSecretLocked: function(name) { return name + " locked the mine! Guessing round begins."; },
+    botSecretIndicator: function(name) { return name + " Locked Secret Mine: ??? (HIDDEN)"; },
+    humanGuessPrompt: function(low, high) { return "Pick a number between " + low + " and " + high + " within 10 seconds!"; },
+    botGuessThinking: function(name) { return name + " is thinking..."; },
+    humanGuessTimeout: function(name, num) { return name + " ran out of time and blew up! The mine was \"" + num + "\"."; },
+    invalidRange: function(low, high) { return "⛔ You can only pick a number between " + low + " and " + high + "!"; },
+    revealPicking: function(name, guess) { return name + " picked \"" + guess + "\"..."; },
+    hitMineDuel: function(name, guess) { return name + " hit the mine (" + guess + ")! GRAND FINAL DUEL starting..."; },
+    hitMineNext: function(name, guess) { return name + " hit the mine (" + guess + ")! Next round starting..."; },
+    safeTurnNext: function(name, guess, nextName) { return name + " said \"" + guess + "\". Next up: " + nextName + "."; },
+    finalMineExploded: "Final mine detonated!",
+    championLog: function(name) { return "CHAMPION: " + name; },
+    nobody: "Nobody"
+  }
+};
+
+function t() {
+  return I18N[currentLang] || I18N.tr;
+}
+
+function applyStaticTranslations() {
+  var dict = t();
+  document.documentElement.lang = dict.htmlLang;
+  document.title = dict.docTitle;
+  document.getElementById('gameTitle').innerText = dict.gameTitle;
+  document.getElementById('overlayTitle').innerText = dict.overlayTitle;
+  document.getElementById('overlayDesc').innerHTML = dict.overlayDesc;
+  document.getElementById('startBtn').innerText = dict.startBtn;
+  document.getElementById('langToggleBtn').innerText = dict.langBtn;
+  document.getElementById('soundToggleBtn').innerText = isMuted ? dict.soundOff : dict.soundOn;
+  document.getElementById('numberInput').placeholder = dict.inputPlaceholder;
+  document.getElementById('restartBtn').innerText = dict.restartBtn;
+  document.getElementById('championLabel').innerText = dict.championLabel;
+  document.getElementById('victoryReplayBtn').innerText = dict.replayBtn;
+  document.getElementById('victoryCloseBtn').innerText = dict.closeModalBtn;
+
+  if (gamePhase === "IDLE") {
+    document.getElementById('submitBtn').innerText = dict.submitDefault;
+    document.getElementById('logBox').innerText = dict.waitingStart;
+  } else if (gamePhase === "GAME_OVER") {
+    var aliveNow = [];
+    for (var i = 0; i < players.length; i++) {
+      if (players[i].lives > 0) aliveNow.push(players[i]);
+    }
+    var champName = aliveNow.length > 0 ? aliveNow[0].name : dict.nobody;
+    document.getElementById('championWinnerName').innerText = champName;
+    document.getElementById('logBox').innerText = dict.championLog(champName);
+  } else if (gamePhase === "SET_SECRET" && secretHolderIndex >= 0) {
+    var holder = players[secretHolderIndex];
+    if (!holder.isBot) {
+      document.getElementById('submitBtn').innerText = dict.btnSetSecret;
+      document.getElementById('logBox').innerText = dict.humanSecretPrompt;
+    } else {
+      document.getElementById('submitBtn').innerText = dict.btnWaiting;
+      document.getElementById('logBox').innerText = holder.name + dict.botSecretPicking;
+    }
+  } else if (gamePhase === "GUESSING" && currentTurnIndex >= 0) {
+    var cur = players[currentTurnIndex];
+    if (!cur.isBot) {
+      document.getElementById('submitBtn').innerText = dict.btnGuess;
+      document.getElementById('logBox').innerText = dict.humanGuessPrompt(minBound + 1, maxBound - 1);
+    } else {
+      document.getElementById('submitBtn').innerText = dict.btnWaiting;
+      document.getElementById('logBox').innerText = dict.botGuessThinking(cur.name);
+    }
+    if (isFinalDuel) {
+      document.getElementById('secretIndicator').innerText = dict.finalDuelIndicator;
+    } else if (secretNumber !== null && secretHolderIndex >= 0) {
+      var sh = players[secretHolderIndex];
+      document.getElementById('secretIndicator').innerText = !sh.isBot
+        ? dict.humanSecretIndicator(secretNumber)
+        : dict.botSecretIndicator(sh.name);
+    }
+  }
+
+  renderPlayers();
+}
+
+function toggleLanguage() {
+  currentLang = (currentLang === "tr") ? "en" : "tr";
+  applyStaticTranslations();
+}
+
+var BOT_NAME_POOL = [
+  "Kaan_34", "Mertcan", "Burak_06", "EmreT", "ZeynepS", "Elif_K", "Selinay",
+  "Arda_99", "Egehan", "DenizK", "Buse_nur", "Yusuf_Efe", "MelikeT", "Kerem_01",
+  "CerenA", "Taha_35", "Ecem_Y", "BatuhanK", "Irem_S", "Hakan_07", "DilaraM",
+  "Oguz_han", "Sude_N", "Furkan_34", "Azra_K", "BerkayT", "Yağmur_E", "Caner_16",
+  "Nisa_B", "Miran_K", "Eylül_S", "Doruk_A", "Pelin_34", "Onur_han", "Defne_K",
+  "AlperenT", "Nil_su", "Kadir_06", "Asli_Y", "Baran_35"
+];
+
+var lastUsedBotNames = [];
+
+var audioCtx = null;
+var sharedNoiseBuffer = null;
+var isMuted = false;
+var isMobileDevice = window.innerWidth <= 720;
+
+var victoryMusicTimer = null;
+var victoryActiveNodes = [];
+
+function buildTagFromName(nameStr) {
+  var cleaned = nameStr.replace(/[^A-Za-zÇçĞğİıÖöŞşÜü0-9]/g, "");
+  if (cleaned.length >= 2) {
+    return cleaned.slice(0, 2).toLocaleUpperCase('tr-TR');
+  }
+  return (cleaned + "B").slice(0, 2).toLocaleUpperCase('tr-TR');
+}
+
+function shuffleArray(arr) {
+  var copy = arr.slice();
+  for (var i = copy.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = copy[i];
+    copy[i] = copy[j];
+    copy[j] = tmp;
+  }
+  return copy;
+}
+
+function assignRandomBotNames(playersList) {
+  var freshNames = [];
+  var fallbackNames = [];
+  var shuffledPool = shuffleArray(BOT_NAME_POOL);
+
+  for (var p = 0; p < shuffledPool.length; p++) {
+    var candidate = shuffledPool[p];
+    if (lastUsedBotNames.indexOf(candidate) === -1) {
+      freshNames.push(candidate);
+    } else {
+      fallbackNames.push(candidate);
+    }
+  }
+
+  var orderedCandidates = freshNames.concat(fallbackNames);
+  var pickedForThisGame = [];
+  var pickIdx = 0;
+
+  for (var k = 0; k < playersList.length; k++) {
+    if (!playersList[k].isBot) continue;
+    var chosenName = orderedCandidates[pickIdx % orderedCandidates.length];
+    pickIdx++;
+    playersList[k].name = chosenName;
+    playersList[k].tag = buildTagFromName(chosenName);
+    pickedForThisGame.push(chosenName);
+  }
+
+  lastUsedBotNames = pickedForThisGame;
+}
+
+function getAudioCtx() {
+  if (isMuted) return null;
+  try {
+    if (!audioCtx) {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  } catch (e) { return null; }
+}
+
+function getSharedNoiseBuffer(ctx) {
+  if (sharedNoiseBuffer && sharedNoiseBuffer.sampleRate === ctx.sampleRate) {
+    return sharedNoiseBuffer;
+  }
+  var length = ctx.sampleRate * 3;
+  var buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+  var data = buffer.getChannelData(0);
+  for (var i = 0; i < length; i++) {
+    data[i] = Math.random() * 2 - 1;
+  }
+  sharedNoiseBuffer = buffer;
+  return buffer;
+}
+
+function stopVictoryMusic() {
+  if (victoryMusicTimer) {
+    clearTimeout(victoryMusicTimer);
+    victoryMusicTimer = null;
+  }
+  for (var n = 0; n < victoryActiveNodes.length; n++) {
+    try {
+      if (typeof victoryActiveNodes[n].stop === 'function') {
+        victoryActiveNodes[n].stop();
+      }
+      if (typeof victoryActiveNodes[n].disconnect === 'function') {
+        victoryActiveNodes[n].disconnect();
+      }
+    } catch (e) {}
+  }
+  victoryActiveNodes = [];
+}
+
+function toggleSound() {
+  isMuted = !isMuted;
+  var dict = t();
+  var btn = document.getElementById('soundToggleBtn');
+  btn.innerText = isMuted ? dict.soundOff : dict.soundOn;
+  if (isMuted) {
+    stopVictoryMusic();
+  } else {
+    getAudioCtx();
+  }
+}
+
+function playBeep(freq, dur, type) {
+  try {
+    var ctx = getAudioCtx();
+    if (!ctx) return;
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+    gain.gain.setValueAtTime(0.2, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + dur);
+  } catch (e) {}
+}
+
+function playMineExplosionSound() {
+  try {
+    var ctx = getAudioCtx();
+    if (!ctx) return;
+    var now = ctx.currentTime;
+    var noiseBuf = getSharedNoiseBuffer(ctx);
+
+    var blastSrc = ctx.createBufferSource();
+    blastSrc.buffer = noiseBuf;
+    var blastFilter = ctx.createBiquadFilter();
+    blastFilter.type = 'lowpass';
+    blastFilter.frequency.setValueAtTime(2400, now);
+    blastFilter.frequency.exponentialRampToValueAtTime(110, now + 0.65);
+    blastFilter.Q.setValueAtTime(0.85, now);
+
+    var blastGain = ctx.createGain();
+    blastGain.gain.setValueAtTime(0.001, now);
+    blastGain.gain.linearRampToValueAtTime(1.0, now + 0.008);
+    blastGain.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
+
+    blastSrc.connect(blastFilter);
+    blastFilter.connect(blastGain);
+    blastGain.connect(ctx.destination);
+    blastSrc.start(now, 0, 0.75);
+    blastSrc.stop(now + 0.76);
+
+    var rumbleSrc = ctx.createBufferSource();
+    rumbleSrc.buffer = noiseBuf;
+    var rumbleFilter = ctx.createBiquadFilter();
+    rumbleFilter.type = 'lowpass';
+    rumbleFilter.frequency.setValueAtTime(280, now);
+    rumbleFilter.frequency.exponentialRampToValueAtTime(52, now + 1.55);
+    rumbleFilter.Q.setValueAtTime(1.4, now);
+
+    var rumbleGain = ctx.createGain();
+    rumbleGain.gain.setValueAtTime(0.001, now);
+    rumbleGain.gain.linearRampToValueAtTime(0.95, now + 0.025);
+    rumbleGain.gain.exponentialRampToValueAtTime(0.001, now + 1.6);
+
+    rumbleSrc.connect(rumbleFilter);
+    rumbleFilter.connect(rumbleGain);
+    rumbleGain.connect(ctx.destination);
+    rumbleSrc.start(now, 0.4, 1.62);
+    rumbleSrc.stop(now + 1.64);
+
+    var subOsc = ctx.createOscillator();
+    var subGain = ctx.createGain();
+    subOsc.type = 'sine';
+    subOsc.frequency.setValueAtTime(125, now);
+    subOsc.frequency.exponentialRampToValueAtTime(29, now + 1.15);
+
+    subGain.gain.setValueAtTime(0.001, now);
+    subGain.gain.linearRampToValueAtTime(0.95, now + 0.015);
+    subGain.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+
+    subOsc.connect(subGain);
+    subGain.connect(ctx.destination);
+    subOsc.start(now);
+    subOsc.stop(now + 1.22);
+
+    var punchOsc = ctx.createOscillator();
+    var punchGain = ctx.createGain();
+    punchOsc.type = 'triangle';
+    punchOsc.frequency.setValueAtTime(210, now);
+    punchOsc.frequency.exponentialRampToValueAtTime(42, now + 0.42);
+
+    punchGain.gain.setValueAtTime(0.001, now);
+    punchGain.gain.linearRampToValueAtTime(0.75, now + 0.01);
+    punchGain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+
+    punchOsc.connect(punchGain);
+    punchGain.connect(ctx.destination);
+    punchOsc.start(now);
+    punchOsc.stop(now + 0.46);
+  } catch (e) {}
+}
+
+function triggerFanfareVoice(ctx, freq, startTime, duration, type, peakGain, detuneCents, cutoffHz) {
+  if (!freq || freq <= 0) return;
+
+  var osc = ctx.createOscillator();
+  var gain = ctx.createGain();
+  osc.type = type || 'triangle';
+  osc.frequency.setValueAtTime(freq, startTime);
+  if (detuneCents) {
+    osc.detune.setValueAtTime(detuneCents, startTime);
+  }
+
+  if (cutoffHz) {
+    var filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(cutoffHz, startTime);
+    filter.Q.setValueAtTime(1.2, startTime);
+    osc.connect(filter);
+    filter.connect(gain);
+    victoryActiveNodes.push(filter);
+  } else {
+    osc.connect(gain);
+  }
+
+  var attackSec = Math.min(0.025, duration * 0.18);
+  var releaseStart = Math.max(startTime + attackSec, startTime + duration * 0.65);
+
+  gain.gain.setValueAtTime(0.0008, startTime);
+  gain.gain.linearRampToValueAtTime(peakGain, startTime + attackSec);
+  gain.gain.setValueAtTime(peakGain * 0.85, releaseStart);
+  gain.gain.exponentialRampToValueAtTime(0.0008, startTime + duration);
+
+  gain.connect(ctx.destination);
+  osc.start(startTime);
+  osc.stop(startTime + duration + 0.02);
+
+  victoryActiveNodes.push(osc);
+  victoryActiveNodes.push(gain);
+}
+
+function playVictoryFanfareMusic() {
+  stopVictoryMusic();
+  if (isMuted) return;
+
+  try {
+    var ctx = getAudioCtx();
+    if (!ctx) return;
+
+    var maxDurationSec = 5.0;
+    var startTime = ctx.currentTime + 0.02;
+    var endTime = startTime + maxDurationSec;
+
+    // 5 saniyelik sade, parlak ve coşkulu C Major zafer teması
+    var notes = [
+      { time: 0.00, dur: 0.24, lead: 523.25, harmony: 392.00, bass: 130.81 },
+      { time: 0.26, dur: 0.24, lead: 659.25, harmony: 523.25, bass: 130.81 },
+      { time: 0.52, dur: 0.24, lead: 783.99, harmony: 659.25, bass: 196.00 },
+      { time: 0.78, dur: 0.72, lead: 1046.50, harmony: 783.99, bass: 130.81 },
+
+      { time: 1.56, dur: 0.24, lead: 880.00, harmony: 659.25, bass: 220.00 },
+      { time: 1.82, dur: 0.24, lead: 987.77, harmony: 783.99, bass: 196.00 },
+      { time: 2.08, dur: 0.72, lead: 1046.50, harmony: 783.99, bass: 174.61 },
+
+      { time: 2.86, dur: 0.24, lead: 783.99, harmony: 587.33, bass: 196.00 },
+      { time: 3.12, dur: 0.24, lead: 880.00, harmony: 659.25, bass: 196.00 },
+      { time: 3.38, dur: 0.24, lead: 987.77, harmony: 783.99, bass: 196.00 },
+      { time: 3.64, dur: 1.32, lead: 1046.50, harmony: 783.99, bass: 130.81 }
+    ];
+
+    for (var i = 0; i < notes.length; i++) {
+      var n = notes[i];
+      var noteStart = startTime + n.time;
+      if (noteStart >= endTime) break;
+      var clampedDur = Math.min(n.dur, endTime - noteStart);
+      if (clampedDur <= 0.03) break;
+
+      triggerFanfareVoice(ctx, n.lead, noteStart, clampedDur, 'triangle', 0.24, -4, 4200);
+      triggerFanfareVoice(ctx, n.lead, noteStart, clampedDur * 0.92, 'sine', 0.14, 4, 3800);
+      triggerFanfareVoice(ctx, n.harmony, noteStart, clampedDur * 0.95, 'triangle', 0.11, 5, 2800);
+      triggerFanfareVoice(ctx, n.bass, noteStart, clampedDur * 0.96, 'sine', 0.26, 0, 520);
+    }
+
+    victoryMusicTimer = setTimeout(function() {
+      stopVictoryMusic();
+    }, maxDurationSec * 1000);
+  } catch (e) {}
+}
+
+function playTurnAlertSound(playerIndex) {
+  if (!players[playerIndex].isBot) {
+    playBeep(659.25, 0.16, 'triangle');
+  }
+}
+
+function launchCelebrationShow(winners) {
+  var champion = winners[0];
+  var champName = champion ? champion.name : "YADASOL";
+  document.getElementById('championWinnerName').innerText = champName;
+  document.getElementById('victoryModal').style.display = 'flex';
+  playVictoryFanfareMusic();
+}
+
+function closeVictoryModal() {
+  stopVictoryMusic();
+  document.getElementById('victoryModal').style.display = 'none';
+}
+
+var players = [
+  { id: 0, name: "yadasol", lives: STARTING_LIVES, tag: "YA", isBot: false, style: "human", pace: 1.0 },
+  { id: 1, name: "", lives: STARTING_LIVES, tag: "", isBot: true, style: "balanced", pace: 0.85 },
+  { id: 2, name: "", lives: STARTING_LIVES, tag: "", isBot: true, style: "cautious", pace: 1.15 },
+  { id: 3, name: "", lives: STARTING_LIVES, tag: "", isBot: true, style: "bold", pace: 0.72 },
+  { id: 4, name: "", lives: STARTING_LIVES, tag: "", isBot: true, style: "intuitive", pace: 1.05 },
+  { id: 5, name: "", lives: STARTING_LIVES, tag: "", isBot: true, style: "cautious", pace: 1.25 },
+  { id: 6, name: "", lives: STARTING_LIVES, tag: "", isBot: true, style: "balanced", pace: 0.92 },
+  { id: 7, name: "", lives: STARTING_LIVES, tag: "", isBot: true, style: "bold", pace: 0.78 }
+];
+
+assignRandomBotNames(players);
+
+var HEART_SVG = '<svg class="heart-svg" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+
+var TURN_DURATION = 10.0;
+var GREEN_REVEAL_MS = 2000;
+var FINAL_EXPLOSION_SHOW_MS = 2400;
+
+var round = 1;
+var secretHolderIndex = 0;
+var currentTurnIndex = 1;
+var lastGuessingIndex = null;
+var secretNumber = null;
+var minBound = 1;
+var maxBound = 100;
+var gamePhase = "IDLE";
+var lastBurnedIndex = -1;
+var pendingGuessVal = null;
+var isFinalDuel = false;
+var lastBotGuess = null;
+
+var turnTimerInterval = null;
+var roundTransitionTimeout = null;
+var revealTimeout = null;
+var victoryDelayTimeout = null;
+var timeLeft = TURN_DURATION;
+
+var gridEl = document.getElementById('grid');
+for (var i = 1; i <= 100; i++) {
+  (function(num) {
+    var cell = document.createElement('div');
+    cell.className = 'cell';
+    cell.id = 'cell-' + num;
+    cell.innerText = num;
+    cell.onclick = function() {
+      if (isHumanTurn() && !document.getElementById('submitBtn').disabled) {
+        document.getElementById('numberInput').value = num;
+        handleUserAction();
+      }
+    };
+    gridEl.appendChild(cell);
+  })(i);
+}
+
+function formatDigitalSeconds(secVal) {
+  var clamped = Math.max(0, secVal);
+  var formatted = clamped.toFixed(2);
+  return (clamped < 10 ? "0" : "") + formatted;
+}
+
+function getAliveCount() {
+  var c = 0;
+  for (var i = 0; i < players.length; i++) {
+    if (players[i].lives > 0) c++;
+  }
+  return c;
+}
+
+function isHumanTurn() {
+  if (gamePhase === "SET_SECRET" && secretHolderIndex >= 0) return !players[secretHolderIndex].isBot;
+  if (gamePhase === "GUESSING") return !players[currentTurnIndex].isBot;
+  return false;
+}
+
+function clearAllTimers() {
+  if (turnTimerInterval) { clearInterval(turnTimerInterval); turnTimerInterval = null; }
+  if (roundTransitionTimeout) { clearTimeout(roundTransitionTimeout); roundTransitionTimeout = null; }
+  if (revealTimeout) { clearTimeout(revealTimeout); revealTimeout = null; }
+  if (victoryDelayTimeout) { clearTimeout(victoryDelayTimeout); victoryDelayTimeout = null; }
+}
+
+function resetTimerDisplay(fixedValueText) {
+  if (turnTimerInterval) { clearInterval(turnTimerInterval); turnTimerInterval = null; }
+  var clockEl = document.getElementById('digitalClock');
+  clockEl.classList.remove('urgent');
+  if (fixedValueText !== undefined && fixedValueText !== null) {
+    clockEl.innerText = fixedValueText;
+  }
+}
+
+function computeHumanLikeThinkTime(player, phase) {
+  var span = (maxBound - minBound) - 1;
+  var baseTime = 2.6;
+
+  if (phase === "SET_SECRET") {
+    baseTime = 2.4 + Math.random() * 2.8;
+  } else {
+    var tensionBonus = 0;
+    if (span <= 8) tensionBonus = 1.6 + Math.random() * 1.8;
+    else if (span <= 25) tensionBonus = 0.8 + Math.random() * 1.4;
+    else tensionBonus = Math.random() * 1.2;
+
+    if (isFinalDuel) tensionBonus += 0.7;
+
+    var roll = Math.random();
+    if (roll < 0.18) {
+      baseTime = 1.35 + Math.random() * 0.95;
+    } else if (roll > 0.86) {
+      baseTime = 5.4 + Math.random() * 2.3;
+    } else {
+      baseTime = (2.1 + tensionBonus) * player.pace + (Math.random() * 0.9 - 0.3);
+    }
+  }
+
+  return Math.min(8.1, Math.max(1.3, baseTime));
+}
+
+function startTurnTimer(activePlayerIndex, onCompleteCallback) {
+  if (turnTimerInterval) { clearInterval(turnTimerInterval); turnTimerInterval = null; }
+  timeLeft = TURN_DURATION;
+  var turnStartTimestamp = performance.now();
+  var player = players[activePlayerIndex];
+  var clockEl = document.getElementById('digitalClock');
+  var plannedBotDelay = player.isBot ? computeHumanLikeThinkTime(player, gamePhase) : null;
+
+  clockEl.classList.remove('urgent');
+  clockEl.innerText = formatDigitalSeconds(TURN_DURATION);
+
+  turnTimerInterval = setInterval(function() {
+    var elapsedSec = (performance.now() - turnStartTimestamp) / 1000;
+    timeLeft = Math.max(0, TURN_DURATION - elapsedSec);
+    clockEl.innerText = formatDigitalSeconds(timeLeft);
+
+    if (player.isBot && elapsedSec >= plannedBotDelay) {
+      clearInterval(turnTimerInterval);
+      turnTimerInterval = null;
+      onCompleteCallback(activePlayerIndex);
+      return;
+    }
+
+    if (!player.isBot && timeLeft <= 3.0) {
+      clockEl.classList.add('urgent');
+    }
+
+    if (timeLeft <= 0) {
+      clearInterval(turnTimerInterval);
+      turnTimerInterval = null;
+      clockEl.innerText = "00.00";
+      onCompleteCallback(activePlayerIndex);
+    }
+  }, 50);
+}
+
+function buildPlayerCardHTML(p, idx) {
+  var dict = t();
+  var heartsHTML = "";
+  if (p.lives > 0) {
+    for (var h = 0; h < p.lives; h++) heartsHTML += HEART_SVG;
+  } else {
+    heartsHTML = '<span class="eliminated-label">' + dict.outLabel + '</span>';
+  }
+
+  var roleText = "";
+  var cardClass = "player-card";
+  if (!p.isBot) cardClass += " human-player";
+
+  if (gamePhase === "GAME_OVER" && p.lives > 0) {
+    cardClass += " winner-card";
+    roleText = dict.winnerRole;
+  } else if (idx === lastBurnedIndex) {
+    cardClass += " burned-now";
+  }
+
+  if (p.lives === 0) {
+    roleText = dict.eliminatedRole;
+    cardClass += " eliminated";
+  } else if (gamePhase !== "GAME_OVER") {
+    if (idx === lastBurnedIndex) {
+      roleText = dict.burnedRole;
+    } else if (!isFinalDuel && idx === secretHolderIndex && gamePhase !== "IDLE") {
+      roleText = gamePhase === "SET_SECRET"
+        ? (p.isBot ? dict.botPickingMine : dict.humanPickingMine)
+        : dict.secretHolderRole;
+      cardClass += " secret-holder";
+    } else if ((gamePhase === "GUESSING" || gamePhase === "REVEALING") && idx === currentTurnIndex) {
+      roleText = gamePhase === "REVEALING"
+        ? (dict.pickedRolePrefix + pendingGuessVal + dict.pickedRoleSuffix)
+        : (p.isBot ? dict.botThinking : dict.humanTurn);
+      cardClass += " active-turn";
+    }
+  }
+
+  return '<div class="' + cardClass + '"><div class="avatar">' + p.tag + '</div><div class="player-info"><div class="player-name">' + p.name + '</div><div class="player-role">' + roleText + '</div><div class="lives-box">' + heartsHTML + '</div></div></div>';
+}
+
+function renderPlayers() {
+  var dict = t();
+  var leftCol = document.getElementById('leftPlayers');
+  var rightCol = document.getElementById('rightPlayers');
+  leftCol.innerHTML = '';
+  rightCol.innerHTML = '';
+  var aliveCount = 0;
+
+  for (var countIdx = 0; countIdx < players.length; countIdx++) {
+    if (players[countIdx].lives > 0) aliveCount++;
+  }
+
+  if (isFinalDuel) {
+    leftCol.classList.add('final-duel-col');
+    rightCol.classList.add('final-duel-col');
+
+    var finalists = [];
+    for (var f = 0; f < players.length; f++) {
+      if (players[f].lives > 0 || f === lastBurnedIndex) {
+        finalists.push(f);
+      }
+    }
+
+    if (finalists.length > 0) {
+      var leftIdx = finalists[0];
+      leftCol.innerHTML = buildPlayerCardHTML(players[leftIdx], leftIdx);
+    }
+    if (finalists.length > 1) {
+      var rightIdx = finalists[1];
+      rightCol.innerHTML = buildPlayerCardHTML(players[rightIdx], rightIdx);
+    }
+  } else {
+    leftCol.classList.remove('final-duel-col');
+    rightCol.classList.remove('final-duel-col');
+
+    for (var idx = 0; idx < players.length; idx++) {
+      var cardHTML = buildPlayerCardHTML(players[idx], idx);
+      if (idx % 2 === 0) leftCol.innerHTML += cardHTML;
+      else rightCol.innerHTML += cardHTML;
+    }
+  }
+
+  var statusPrefix = isFinalDuel ? dict.finalPrefix : (dict.roundPrefix + round + " | ");
+  document.getElementById('roundInfo').innerText = statusPrefix + dict.aliveLabel + aliveCount + "/8";
+}
+
+function resetAndPlayAgain() {
+  clearAllTimers();
+  stopVictoryMusic();
+  document.getElementById('victoryModal').style.display = 'none';
+  round = 1;
+  secretHolderIndex = 0;
+  currentTurnIndex = 1;
+  lastGuessingIndex = null;
+  secretNumber = null;
+  minBound = 1;
+  maxBound = 100;
+  gamePhase = "IDLE";
+  lastBurnedIndex = -1;
+  pendingGuessVal = null;
+  isFinalDuel = false;
+  lastBotGuess = null;
+  timeLeft = TURN_DURATION;
+
+  for (var i = 0; i < players.length; i++) {
+    players[i].lives = STARTING_LIVES;
+  }
+  assignRandomBotNames(players);
+  resetTimerDisplay(formatDigitalSeconds(TURN_DURATION));
+  startRound();
+}
+
+function startGame() {
+  document.getElementById('startOverlay').style.display = 'none';
+  getAudioCtx();
+  startRound();
+}
+
+function startRound() {
+  var dict = t();
+  clearAllTimers();
+  lastBurnedIndex = -1;
+  pendingGuessVal = null;
+  lastBotGuess = null;
+  minBound = 1;
+  maxBound = 100;
+  secretNumber = null;
+
+  var aliveCount = getAliveCount();
+  isFinalDuel = (aliveCount === 2);
+
+  document.getElementById('infoBanner').className = isFinalDuel ? 'info-banner duel-banner' : 'info-banner';
+  document.getElementById('logBox').className = 'log-box';
+  document.getElementById('inputGroup').style.display = 'flex';
+  document.getElementById('restartBtn').style.display = 'none';
+  document.getElementById('secretIndicator').innerText = '';
+
+  updateCellStyles();
+
+  if (isFinalDuel) {
+    secretHolderIndex = -1;
+    secretNumber = getHumanLikeSecretNumber(minBound, maxBound);
+    gamePhase = "GUESSING";
+
+    var startFrom = (lastGuessingIndex !== null) ? lastGuessingIndex : 0;
+    currentTurnIndex = getNextAlivePlayer(startFrom);
+
+    document.getElementById('secretIndicator').innerText = dict.finalDuelIndicator;
+    document.getElementById('logBox').innerText = dict.finalDuelLog;
+    processTurn();
+    return;
+  }
+
+  gamePhase = "SET_SECRET";
+  while (players[secretHolderIndex].lives <= 0) {
+    secretHolderIndex = (secretHolderIndex + 1) % players.length;
+  }
+
+  renderPlayers();
+  playTurnAlertSound(secretHolderIndex);
+  var holder = players[secretHolderIndex];
+
+  if (!holder.isBot) {
+    setControlsEnabled(true);
+    document.getElementById('submitBtn').innerText = dict.btnSetSecret;
+    document.getElementById('logBox').innerText = dict.humanSecretPrompt;
+    startTurnTimer(secretHolderIndex, function(idx) {
+      if (gamePhase === "SET_SECRET") handleHumanSecretTimeout(idx);
+    });
+  } else {
+    setControlsEnabled(false);
+    document.getElementById('submitBtn').innerText = dict.btnWaiting;
+    document.getElementById('logBox').innerText = holder.name + dict.botSecretPicking;
+    startTurnTimer(secretHolderIndex, function() {
+      if (gamePhase !== "SET_SECRET") return;
+      lockSecretNumber(getHumanLikeSecretNumber(minBound, maxBound));
+    });
+  }
+}
+
+function handleHumanSecretTimeout(holderIdx) {
+  var dict = t();
+  var holder = players[holderIdx];
+  playMineExplosionSound();
+  holder.lives -= 1;
+  lastBurnedIndex = holderIdx;
+  gamePhase = "ROUND_END";
+  setControlsEnabled(false);
+  renderPlayers();
+  document.getElementById('infoBanner').classList.add('burn-alert');
+  resetTimerDisplay("00.00");
+  document.getElementById('logBox').innerText = holder.name + dict.humanSecretTimeout;
+  if (checkWinners()) return;
+  scheduleAutoNextRound();
+}
+
+function lockSecretNumber(chosenVal) {
+  var dict = t();
+  playBeep(520, 0.2, 'triangle');
+  secretNumber = chosenVal;
+  var holder = players[secretHolderIndex];
+  if (!holder.isBot) {
+    document.getElementById('secretIndicator').innerText = dict.humanSecretIndicator(secretNumber);
+    document.getElementById('logBox').innerText = dict.humanSecretLocked(secretNumber);
+  } else {
+    document.getElementById('secretIndicator').innerText = dict.botSecretIndicator(holder.name);
+    document.getElementById('logBox').innerText = dict.botSecretLocked(holder.name);
+  }
+  gamePhase = "GUESSING";
+
+  var startFromIndex = (lastGuessingIndex !== null) ? lastGuessingIndex : secretHolderIndex;
+  currentTurnIndex = getNextAlivePlayer(startFromIndex);
+
+  processTurn();
+}
+
+function processTurn() {
+  var dict = t();
+  renderPlayers();
+  playTurnAlertSound(currentTurnIndex);
+  var currentPlayer = players[currentTurnIndex];
+
+  if (!currentPlayer.isBot) {
+    setControlsEnabled(true);
+    document.getElementById('submitBtn').innerText = dict.btnGuess;
+    document.getElementById('logBox').className = 'log-box';
+    document.getElementById('logBox').innerText = dict.humanGuessPrompt(minBound + 1, maxBound - 1);
+    startTurnTimer(currentTurnIndex, function(idx) {
+      if (gamePhase === "GUESSING") handleHumanGuessTimeout(idx);
+    });
+  } else {
+    setControlsEnabled(false);
+    document.getElementById('submitBtn').innerText = dict.btnWaiting;
+    document.getElementById('logBox').className = 'log-box';
+    document.getElementById('logBox').innerText = dict.botGuessThinking(currentPlayer.name);
+    startTurnTimer(currentTurnIndex, function() {
+      if (gamePhase !== "GUESSING") return;
+      startGreenReveal(getHumanLikeBotGuess(currentPlayer, minBound, maxBound));
+    });
+  }
+}
+
+function getRandomValidNumber(minB, maxB) {
+  var low = minB + 1;
+  var high = maxB - 1;
+  return Math.floor(Math.random() * (high - low + 1)) + low;
+}
+
+function getHumanLikeSecretNumber(minB, maxB) {
+  var low = minB + 1;
+  var high = maxB - 1;
+  if (high - low <= 4) return getRandomValidNumber(minB, maxB);
+
+  for (var attempt = 0; attempt < 5; attempt++) {
+    var candidate = getRandomValidNumber(minB, maxB);
+    if ((candidate === low || candidate === high || candidate === 50) && Math.random() < 0.72) {
+      continue;
+    }
+    return candidate;
+  }
+  return getRandomValidNumber(minB, maxB);
+}
+
+function getHumanLikeBotGuess(botPlayer, minB, maxB) {
+  var low = minB + 1;
+  var high = maxB - 1;
+  var span = high - low + 1;
+  if (span <= 1) return low;
+  if (span === 2) return (Math.random() < 0.5) ? low : high;
+
+  var choice;
+  var mood = Math.random();
+
+  if (botPlayer.style === "cautious") {
+    if (mood < 0.68) {
+      var step = Math.min(span - 1, 1 + Math.floor(Math.random() * Math.max(2, Math.floor(span * 0.18))));
+      choice = (Math.random() < 0.5) ? (low + step - 1) : (high - step + 1);
+    } else {
+      choice = getRandomValidNumber(minB, maxB);
+    }
+  } else if (botPlayer.style === "bold") {
+    if (mood < 0.62) {
+      var mid = Math.floor((low + high) / 2);
+      var spread = Math.max(2, Math.floor(span * 0.22));
+      choice = mid + Math.floor(Math.random() * (spread * 2 + 1)) - spread;
+    } else {
+      choice = getRandomValidNumber(minB, maxB);
+    }
+  } else if (botPlayer.style === "intuitive") {
+    var quarter = Math.max(1, Math.floor(span * 0.25));
+    if (mood < 0.45) {
+      choice = low + Math.floor(Math.random() * quarter);
+    } else if (mood < 0.90) {
+      choice = high - Math.floor(Math.random() * quarter);
+    } else {
+      choice = getRandomValidNumber(minB, maxB);
+    }
+  } else {
+    if (mood < 0.50) {
+      var center = Math.floor((low + high) / 2);
+      var offset = Math.floor(Math.random() * Math.max(3, Math.floor(span * 0.3))) - Math.floor(span * 0.15);
+      choice = center + offset;
+    } else {
+      choice = getRandomValidNumber(minB, maxB);
+    }
+  }
+
+  if (choice < low) choice = low;
+  if (choice > high) choice = high;
+
+  if (lastBotGuess !== null && Math.abs(choice - lastBotGuess) === 1 && span > 4 && Math.random() < 0.5) {
+    choice = getRandomValidNumber(minB, maxB);
+  }
+
+  lastBotGuess = choice;
+  return choice;
+}
+
+function handleHumanGuessTimeout(playerIdx) {
+  var dict = t();
+  var player = players[playerIdx];
+  playMineExplosionSound();
+  gamePhase = "ROUND_END";
+  if (secretNumber !== null) document.getElementById('cell-' + secretNumber).className = 'cell exploded';
+  player.lives -= 1;
+  lastBurnedIndex = playerIdx;
+  lastGuessingIndex = playerIdx;
+  renderPlayers();
+  setControlsEnabled(false);
+  document.getElementById('infoBanner').classList.add('burn-alert');
+  resetTimerDisplay("00.00");
+  document.getElementById('logBox').innerText = dict.humanGuessTimeout(player.name, secretNumber);
+  if (checkWinners()) return;
+  scheduleAutoNextRound();
+}
+
+function handleUserAction() {
+  if (!isHumanTurn()) return;
+  var dict = t();
+  var input = document.getElementById('numberInput');
+  var val = parseInt(input.value, 10);
+  input.value = '';
+  var logBox = document.getElementById('logBox');
+  logBox.className = 'log-box';
+
+  if (isNaN(val) || val <= minBound || val >= maxBound) {
+    playBeep(140, 0.2, 'sawtooth');
+    logBox.innerText = dict.invalidRange(minBound + 1, maxBound - 1);
+    logBox.classList.add('error-text');
+    return;
+  }
+
+  if (turnTimerInterval) { clearInterval(turnTimerInterval); turnTimerInterval = null; }
+
+  if (gamePhase === "SET_SECRET") lockSecretNumber(val);
+  else if (gamePhase === "GUESSING") startGreenReveal(val);
+}
+
+function startGreenReveal(guess) {
+  var dict = t();
+  var frozenClockStr = formatDigitalSeconds(timeLeft);
+  gamePhase = "REVEALING";
+  pendingGuessVal = guess;
+  setControlsEnabled(false);
+  playBeep(380, 0.15, 'sine');
+
+  var player = players[currentTurnIndex];
+  renderPlayers();
+
+  var chosenCell = document.getElementById('cell-' + guess);
+  if (chosenCell) chosenCell.className = 'cell guess-highlight';
+
+  resetTimerDisplay(frozenClockStr);
+  document.getElementById('logBox').innerText = dict.revealPicking(player.name, guess);
+
+  revealTimeout = setTimeout(function() {
+    evaluateGuess(guess);
+  }, GREEN_REVEAL_MS);
+}
+
+function evaluateGuess(guess) {
+  var dict = t();
+  pendingGuessVal = null;
+  var player = players[currentTurnIndex];
+  lastGuessingIndex = currentTurnIndex;
+
+  if (guess === secretNumber) {
+    playMineExplosionSound();
+    gamePhase = "ROUND_END";
+    document.getElementById('cell-' + guess).className = 'cell exploded';
+    player.lives -= 1;
+    lastBurnedIndex = currentTurnIndex;
+    renderPlayers();
+    setControlsEnabled(false);
+    document.getElementById('infoBanner').classList.add('burn-alert');
+    resetTimerDisplay(null);
+
+    if (checkWinners()) return;
+
+    var nextAliveCount = getAliveCount();
+    document.getElementById('logBox').innerText = (nextAliveCount === 2)
+      ? dict.hitMineDuel(player.name, guess)
+      : dict.hitMineNext(player.name, guess);
+    scheduleAutoNextRound();
+  } else {
+    if (guess < secretNumber) minBound = guess;
+    else maxBound = guess;
+
+    playBeep(300, 0.15, 'sine');
+    if ((maxBound - minBound) - 1 <= 10) document.getElementById('infoBanner').classList.add('danger-zone');
+    updateCellStyles();
+
+    var nextPlayer = players[getNextAlivePlayer(currentTurnIndex)];
+    document.getElementById('logBox').innerText = dict.safeTurnNext(player.name, guess, nextPlayer.name);
+    gamePhase = "GUESSING";
+    currentTurnIndex = getNextAlivePlayer(currentTurnIndex);
+    processTurn();
+  }
+}
+
+function scheduleAutoNextRound() {
+  if (roundTransitionTimeout) clearTimeout(roundTransitionTimeout);
+  roundTransitionTimeout = setTimeout(function() {
+    round++;
+    if (getAliveCount() > 2) {
+      secretHolderIndex = (secretHolderIndex + 1) % players.length;
+    }
+    startRound();
+  }, 2500);
+}
+
+function checkWinners() {
+  var dict = t();
+  var alive = [];
+  for (var i = 0; i < players.length; i++) {
+    if (players[i].lives > 0) alive.push(players[i]);
+  }
+  if (alive.length <= 1) {
+    document.getElementById('logBox').innerText = dict.finalMineExploded;
+    if (victoryDelayTimeout) clearTimeout(victoryDelayTimeout);
+
+    victoryDelayTimeout = setTimeout(function() {
+      clearAllTimers();
+      gamePhase = "GAME_OVER";
+      renderPlayers();
+      resetTimerDisplay("00.00");
+      document.getElementById('inputGroup').style.display = 'none';
+      document.getElementById('infoBanner').className = 'info-banner victory-banner';
+      var champName = alive.length > 0 ? alive[0].name : dict.nobody;
+      document.getElementById('logBox').innerText = dict.championLog(champName);
+      document.getElementById('restartBtn').style.display = 'block';
+      launchCelebrationShow(alive);
+    }, FINAL_EXPLOSION_SHOW_MS);
+
+    return true;
+  }
+  return false;
+}
+
+function updateCellStyles() {
+  for (var i = 1; i <= 100; i++) {
+    var cell = document.getElementById('cell-' + i);
+    if (i < minBound || i > maxBound) cell.className = 'cell disabled';
+    else if (i === minBound || i === maxBound) cell.className = 'cell boundary-locked';
+    else cell.className = 'cell';
+  }
+}
+
+function getNextAlivePlayer(fromIndex) {
+  var next = (fromIndex + 1) % players.length;
+  while (players[next].lives <= 0 || next === secretHolderIndex) {
+    next = (next + 1) % players.length;
+  }
+  return next;
+}
+
+function setControlsEnabled(enabled) {
+  document.getElementById('numberInput').disabled = !enabled;
+  document.getElementById('submitBtn').disabled = !enabled;
+  if (enabled && !isMobileDevice) document.getElementById('numberInput').focus();
+}
+
+function handleInputKey(e) {
+  var key = e.keyCode || e.which;
+  if (key === 13 && !document.getElementById('submitBtn').disabled) {
+    handleUserAction();
+  }
+}
+
+applyStaticTranslations();
+</script>
+</body>
+</html>
